@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WonderGarden - A Peaceful Exploration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(to bottom, #ffeef8 0%, #e3f2fd 100%);
+        }
+
+        #gameCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Parallax Background Layers */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            will-change: transform;
+        }
+
+        #sky {
+            width: 200%;
+            background: linear-gradient(to bottom, #ffeef8 0%, #fff0f5 30%, #ffe8f5 50%, #e3f2fd 100%);
+            z-index: 1;
+        }
+
+        #farTrees {
+            width: 300%;
+            z-index: 2;
+        }
+
+        #midPlants {
+            width: 400%;
+            z-index: 3;
+        }
+
+        #foreground {
+            width: 500%;
+            z-index: 4;
+        }
+
+        #ground {
+            position: absolute;
+            bottom: 0;
+            width: 500%;
+            height: 80px;
+            background: linear-gradient(to bottom, #c8e6c9 0%, #a5d6a7 50%, #81c784 100%);
+            z-index: 5;
+        }
+
+        /* Character - Super Cute Childlike Design */
+        #character {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            transition: transform 0.1s ease;
+            animation: gentleBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-3px); }
+        }
+
+        .char-sunhat {
+            width: 70px;
+            height: 25px;
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            margin: 0 auto 3px;
+            box-shadow: 0 3px 12px rgba(255, 235, 59, 0.4);
+        }
+
+        .char-sunhat::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 18px;
+            background: linear-gradient(135deg, #fff59d, #fdd835);
+            border-radius: 50%;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .char-sunhat::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffb3ba;
+            border-radius: 50%;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px rgba(255, 179, 186, 0.6);
+        }
+
+        .char-head {
+            width: 50px;
+            height: 52px;
+            background: radial-gradient(circle at 35% 35%, #ffd4e5, #ffc4dd);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 5px;
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.5);
+        }
+
+        /* Big sparkling eyes */
+        .char-eye {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle at 30% 30%, #5d4037, #3e2723);
+            border-radius: 50%;
+            position: absolute;
+            top: 18px;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 4px rgba(93, 64, 55, 0.3);
+        }
+
+        .char-eye::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .char-eye::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            bottom: 2px;
+            right: 2px;
+        }
+
+        .char-eye.left {
+            left: 12px;
+        }
+
+        .char-eye.right {
+            right: 12px;
+        }
+
+        /* Rosy cheeks */
+        .char-head::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: radial-gradient(circle, rgba(255, 179, 186, 0.6), transparent);
+            border-radius: 50%;
+            top: 28px;
+            left: 5px;
+        }
+
+        .char-head::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: radial-gradient(circle, rgba(255, 179, 186, 0.6), transparent);
+            border-radius: 50%;
+            top: 28px;
+            right: 5px;
+        }
+
+        .char-smile {
+            width: 16px;
+            height: 8px;
+            border: 2px solid #ff9aa5;
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .char-body {
+            width: 42px;
+            height: 48px;
+            background: linear-gradient(to bottom, #e1f5fe, #b3e5fc);
+            border-radius: 25px 25px 28px 28px;
+            margin: 0 auto;
+            box-shadow: 0 4px 15px rgba(129, 212, 250, 0.4);
+            position: relative;
+        }
+
+        /* Cute dress pattern */
+        .char-body::before {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow:
+                0 10px 0 white,
+                0 20px 0 white;
+            opacity: 0.6;
+        }
+
+        .char-arm {
+            width: 14px;
+            height: 28px;
+            background: radial-gradient(circle at 30% 30%, #ffd4e5, #ffc4dd);
+            border-radius: 12px;
+            position: absolute;
+            top: 78px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 6px rgba(255, 182, 193, 0.3);
+        }
+
+        .char-arm.left {
+            left: -10px;
+            transform: rotate(-20deg);
+        }
+
+        .char-arm.right {
+            right: -10px;
+            transform: rotate(20deg);
+        }
+
+        #character.walking .char-arm.left {
+            animation: armSwingLeft 0.5s ease-in-out infinite;
+        }
+
+        #character.walking .char-arm.right {
+            animation: armSwingRight 0.5s ease-in-out infinite;
+        }
+
+        @keyframes armSwingLeft {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(-40deg); }
+        }
+
+        @keyframes armSwingRight {
+            0%, 100% { transform: rotate(20deg); }
+            50% { transform: rotate(40deg); }
+        }
+
+        #character.jumping .char-arm.left {
+            transform: rotate(-90deg) !important;
+        }
+
+        #character.jumping .char-arm.right {
+            transform: rotate(90deg) !important;
+        }
+
+        #character.jumping {
+            animation: none !important;
+        }
+
+        /* Collectibles - Fixed positioning */
+        .collectible {
+            position: absolute;
+            left: 0;
+            z-index: 6;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .collectible.collected {
+            animation: collectAnim 0.5s ease forwards;
+        }
+
+        @keyframes collectAnim {
+            0% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0) translateY(-50px);
+                opacity: 0;
+            }
+        }
+
+        /* Flower variants */
+        .flower {
+            width: 30px;
+            height: 30px;
+            animation: flowingBobbing 4s ease-in-out infinite;
+        }
+
+        .flower-petals {
+            width: 30px;
+            height: 30px;
+            position: relative;
+        }
+
+        .petal {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+        }
+
+        .flower.rose .petal:nth-child(1) { background: #ffb3ba; transform: translate(-50%, -150%); }
+        .flower.rose .petal:nth-child(2) { background: #ff9aa5; transform: translate(50%, -50%) rotate(72deg); }
+        .flower.rose .petal:nth-child(3) { background: #ffb3ba; transform: translate(0%, 50%) rotate(144deg); }
+        .flower.rose .petal:nth-child(4) { background: #ff9aa5; transform: translate(-100%, 0%) rotate(216deg); }
+        .flower.rose .petal:nth-child(5) { background: #ffb3ba; transform: translate(-50%, -50%) rotate(288deg); }
+
+        .flower.sunflower .petal:nth-child(1) { background: #ffffba; transform: translate(-50%, -150%); }
+        .flower.sunflower .petal:nth-child(2) { background: #ffeb3b; transform: translate(50%, -50%) rotate(72deg); }
+        .flower.sunflower .petal:nth-child(3) { background: #ffffba; transform: translate(0%, 50%) rotate(144deg); }
+        .flower.sunflower .petal:nth-child(4) { background: #ffeb3b; transform: translate(-100%, 0%) rotate(216deg); }
+        .flower.sunflower .petal:nth-child(5) { background: #ffffba; transform: translate(-50%, -50%) rotate(288deg); }
+
+        .flower.lavender .petal:nth-child(1) { background: #e1bee7; transform: translate(-50%, -150%); }
+        .flower.lavender .petal:nth-child(2) { background: #ce93d8; transform: translate(50%, -50%) rotate(72deg); }
+        .flower.lavender .petal:nth-child(3) { background: #e1bee7; transform: translate(0%, 50%) rotate(144deg); }
+        .flower.lavender .petal:nth-child(4) { background: #ce93d8; transform: translate(-100%, 0%) rotate(216deg); }
+        .flower.lavender .petal:nth-child(5) { background: #e1bee7; transform: translate(-50%, -50%) rotate(288deg); }
+
+        .flower.bluebell .petal:nth-child(1) { background: #bae1ff; transform: translate(-50%, -150%); }
+        .flower.bluebell .petal:nth-child(2) { background: #90caf9; transform: translate(50%, -50%) rotate(72deg); }
+        .flower.bluebell .petal:nth-child(3) { background: #bae1ff; transform: translate(0%, 50%) rotate(144deg); }
+        .flower.bluebell .petal:nth-child(4) { background: #90caf9; transform: translate(-100%, 0%) rotate(216deg); }
+        .flower.bluebell .petal:nth-child(5) { background: #bae1ff; transform: translate(-50%, -50%) rotate(288deg); }
+
+        .flower.daisy .petal:nth-child(1) { background: #ffffff; transform: translate(-50%, -150%); }
+        .flower.daisy .petal:nth-child(2) { background: #f5f5f5; transform: translate(50%, -50%) rotate(72deg); }
+        .flower.daisy .petal:nth-child(3) { background: #ffffff; transform: translate(0%, 50%) rotate(144deg); }
+        .flower.daisy .petal:nth-child(4) { background: #f5f5f5; transform: translate(-100%, 0%) rotate(216deg); }
+        .flower.daisy .petal:nth-child(5) { background: #ffffff; transform: translate(-50%, -50%) rotate(288deg); }
+
+        .flower-center {
+            width: 8px;
+            height: 8px;
+            background: #fff9c4;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes flowingBobbing {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            25% { transform: translateY(-15px) translateX(-8px) rotate(-5deg); }
+            50% { transform: translateY(-20px) translateX(0px) rotate(0deg); }
+            75% { transform: translateY(-15px) translateX(8px) rotate(5deg); }
+        }
+
+        /* Enhanced Butterfly */
+        .butterfly {
+            width: 35px;
+            height: 25px;
+            animation: butterflyFlowing 5s ease-in-out infinite;
+            filter: drop-shadow(0 0 6px rgba(186, 104, 200, 0.5));
+        }
+
+        @keyframes butterflyFlowing {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            20% { transform: translateY(-25px) translateX(12px) rotate(-8deg); }
+            40% { transform: translateY(-15px) translateX(-10px) rotate(5deg); }
+            60% { transform: translateY(-30px) translateX(5px) rotate(-3deg); }
+            80% { transform: translateY(-10px) translateX(-8px) rotate(8deg); }
+        }
+
+        .butterfly-wing {
+            width: 15px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #f3e5f5, #e1bee7, #ba68c8);
+            border-radius: 50% 50% 50% 20%;
+            position: absolute;
+            top: 0;
+            animation: wingFlap 0.5s ease-in-out infinite;
+            box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .butterfly-wing.left {
+            left: 0;
+            transform-origin: right center;
+        }
+
+        .butterfly-wing.right {
+            right: 0;
+            transform: scaleX(-1);
+            transform-origin: left center;
+        }
+
+        .butterfly-wing::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            top: 6px;
+            left: 6px;
+        }
+
+        @keyframes wingFlap {
+            0%, 100% { transform: scaleX(1) rotateY(0deg); }
+            50% { transform: scaleX(1) rotateY(20deg); }
+        }
+
+        .butterfly-body {
+            width: 3px;
+            height: 20px;
+            background: #6a1b9a;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+
+        /* Feather */
+        .feather {
+            width: 20px;
+            height: 40px;
+            animation: featherDrifting 6s ease-in-out infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes featherDrifting {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            25% { transform: translateY(-18px) translateX(10px) rotate(15deg); }
+            50% { transform: translateY(-25px) translateX(-5px) rotate(-10deg); }
+            75% { transform: translateY(-15px) translateX(8px) rotate(20deg); }
+        }
+
+        .feather-shape {
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(129, 212, 250, 0.8) 0%, rgba(79, 195, 247, 0.9) 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(129, 212, 250, 0.3);
+        }
+
+        .feather-barb {
+            width: 12px;
+            height: 2px;
+            background: rgba(129, 212, 250, 0.6);
+            position: absolute;
+            left: 50%;
+        }
+
+        .feather-barb:nth-child(1) { top: 5px; transform: rotate(-30deg); }
+        .feather-barb:nth-child(2) { top: 15px; transform: rotate(-20deg); }
+        .feather-barb:nth-child(3) { top: 25px; transform: rotate(-10deg); }
+
+        /* Firefly */
+        .firefly {
+            width: 10px;
+            height: 10px;
+            animation: fireflyDancing 5s ease-in-out infinite;
+        }
+
+        @keyframes fireflyDancing {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            15% { transform: translate(15px, -20px) scale(1.1); }
+            30% { transform: translate(-10px, -15px) scale(0.9); }
+            45% { transform: translate(12px, -28px) scale(1.2); }
+            60% { transform: translate(-8px, -22px) scale(0.95); }
+            75% { transform: translate(10px, -12px) scale(1.05); }
+        }
+
+        .firefly-glow {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #fff9c4, #ffeb3b);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffeb3b, 0 0 25px rgba(255, 235, 59, 0.6), 0 0 35px rgba(255, 235, 59, 0.3);
+            animation: pulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 15px #ffeb3b, 0 0 25px rgba(255, 235, 59, 0.6); }
+            50% { opacity: 0.7; transform: scale(0.85); box-shadow: 0 0 20px #ffeb3b, 0 0 35px rgba(255, 235, 59, 0.8); }
+        }
+
+        /* Floating Petals */
+        .petal-particle {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: radial-gradient(ellipse, #ffb3ba, #ff9aa5);
+            border-radius: 50% 0 50% 0;
+            z-index: 2;
+            animation: petalFall 15s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Light Particles */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, rgba(255, 249, 196, 0.8), transparent);
+            border-radius: 50%;
+            z-index: 7;
+            animation: particleFloat 8s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-30px) translateX(15px); }
+        }
+
+        /* Wonder Journal UI */
+        #wonderJournal {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            min-width: 180px;
+        }
+
+        #wonderJournal h2 {
+            font-size: 18px;
+            color: #6a1b9a;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        .journal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 14px;
+            color: #5d4037;
+        }
+
+        .journal-item span:first-child {
+            font-weight: bold;
+        }
+
+        .journal-item span:last-child {
+            background: linear-gradient(135deg, #fff9c4, #fff59d);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        /* ✨ EDITED: Add pulse animation for newly collected items */
+        .journal-item.pulse span:last-child {
+            animation: journalPulse 0.6s ease;
+        }
+
+        @keyframes journalPulse {
+            0%, 100% { transform: scale(1); background: linear-gradient(135deg, #fff9c4, #fff59d); }
+            50% { transform: scale(1.3); background: linear-gradient(135deg, #ffeb3b, #fdd835); box-shadow: 0 0 15px rgba(255, 235, 59, 0.6); }
+        }
+
+        /* ✨ BONUS SYSTEM: Journal additions */
+        .journal-divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #d1c4e9, transparent);
+            margin: 12px 0;
+        }
+
+        .total-item {
+            font-size: 16px;
+            font-weight: bold;
+            color: #6a1b9a;
+            padding: 5px 0;
+            border-top: 2px solid rgba(106, 27, 154, 0.2);
+        }
+
+        .total-item span:last-child {
+            background: linear-gradient(135deg, #ce93d8, #ba68c8);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .bonus-progress {
+            margin-top: 10px;
+        }
+
+        .bonus-progress-text {
+            font-size: 11px;
+            color: #7b1fa2;
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .bonus-progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(179, 157, 219, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .bonus-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ce93d8, #ab47bc, #8e24aa);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+            box-shadow: 0 0 10px rgba(142, 36, 170, 0.5);
+        }
+
+        /* ✨ BONUS SYSTEM: Bonus Popup */
+        .bonus-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(106, 27, 154, 0.85);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .bonus-popup.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+        }
+
+        .bonus-popup-content {
+            background: linear-gradient(135deg, #ffeef8 0%, #f3e5f5 100%);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: bonusPopIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 400px;
+        }
+
+        @keyframes bonusPopIn {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .bonus-star {
+            font-size: 80px;
+            animation: starSpin 1s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.8);
+            margin-bottom: 20px;
+        }
+
+        @keyframes starSpin {
+            0% { transform: rotate(-15deg) scale(1); }
+            100% { transform: rotate(15deg) scale(1.1); }
+        }
+
+        .bonus-popup h2 {
+            font-size: 32px;
+            color: #6a1b9a;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .bonus-popup p {
+            font-size: 18px;
+            color: #5d4037;
+            margin-bottom: 20px;
+        }
+
+        .bonus-reward {
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #f57f17;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(255, 235, 59, 0.4);
+        }
+
+        .bonus-sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 24px;
+            animation: sparkleFloat 2s ease-in-out infinite;
+        }
+
+        .sparkle:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .sparkle:nth-child(2) { top: 20%; right: 15%; animation-delay: 0.3s; }
+        .sparkle:nth-child(3) { bottom: 15%; left: 20%; animation-delay: 0.6s; }
+        .sparkle:nth-child(4) { bottom: 20%; right: 10%; animation-delay: 0.9s; }
+        .sparkle:nth-child(5) { top: 50%; left: 5%; animation-delay: 1.2s; }
+
+        @keyframes sparkleFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-15px) scale(1.3); opacity: 1; }
+        }
+
+        /* ✨ BONUS SYSTEM: Speed boost effect on character */
+        #character.speed-boost {
+            filter: brightness(1.3) drop-shadow(0 0 10px rgba(255, 235, 59, 0.8));
+            animation: speedGlow 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes speedGlow {
+            0% { transform: translateX(-50%) scale(1); }
+            100% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* ✨ BONUS SYSTEM: Sparkle trail effect */
+        .character-sparkle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #ffeb3b, transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9;
+            animation: sparkleTrail 1s ease-out forwards;
+        }
+
+        @keyframes sparkleTrail {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0) translateY(-30px);
+                opacity: 0;
+            }
+        }
+
+        /* Instructions */
+        #instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 15px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            color: #5d4037;
+            font-size: 14px;
+        }
+
+        #instructions div {
+            margin: 3px 0;
+        }
+
+        /* Start Screen */
+        #startScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #ffeef8 0%, #e3f2fd 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        #startScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #startScreen h1 {
+            font-size: 48px;
+            color: #6a1b9a;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #startScreen p {
+            font-size: 18px;
+            color: #5d4037;
+            margin-bottom: 30px;
+            max-width: 500px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        #startButton {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #ba68c8, #9c27b0);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #startButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.4);
+        }
+
+        #startButton:active {
+            transform: translateY(0);
+        }
+
+        /* Background decorations */
+        .tree {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .tree-trunk {
+            width: 20px;
+            height: 80px;
+            background: linear-gradient(to right, #8d6e63, #a1887f);
+            border-radius: 10px;
+            margin: 0 auto;
+        }
+
+        .tree-foliage {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #c8e6c9, #a5d6a7, #81c784);
+            border-radius: 50%;
+            margin: -20px auto 0;
+            opacity: 0.9;
+        }
+
+        .bush {
+            position: absolute;
+            bottom: 80px;
+            width: 60px;
+            height: 40px;
+            background: radial-gradient(circle, #c8e6c9, #a5d6a7, #81c784);
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+
+        .grass {
+            position: absolute;
+            bottom: 80px;
+            width: 3px;
+            height: 25px;
+            background: linear-gradient(to top, #81c784, #66bb6a, #4caf50);
+            border-radius: 3px;
+        }
+
+        /* ✨ EXPANDED MAP: Soft obstacles */
+        .obstacle {
+            position: absolute;
+            bottom: 80px;
+            border-radius: 50%;
+            opacity: 0.6;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .obstacle.rock {
+            width: 60px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, #bdbdbd, #9e9e9e, #757575);
+            border-radius: 50% 50% 40% 50%;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .obstacle.log {
+            width: 100px;
+            height: 35px;
+            background: linear-gradient(to right, #8d6e63, #6d4c41, #5d4037);
+            border-radius: 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .obstacle.mushroom {
+            width: 45px;
+            height: 50px;
+        }
+
+        .obstacle.mushroom::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 30px;
+            background: radial-gradient(circle, #ff8a80, #ff5252);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            top: 0;
+            box-shadow: 0 3px 8px rgba(255, 82, 82, 0.3);
+        }
+
+        .obstacle.mushroom::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(to bottom, #fff9c4, #fff59d);
+            border-radius: 10px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* ✨ EXPANDED MAP: Zone indicator */
+        #zoneIndicator {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #5d4037;
+            font-weight: bold;
+            z-index: 150;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #zoneIndicator.show {
+            opacity: 1;
+        }
+
+        /* ✨ END GAME: End game screen */
+        #endGameScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffeef8 0%, #f3e5f5 50%, #e1f5fe 100%);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+
+        #endGameScreen.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .end-game-content {
+            text-align: center;
+            animation: endGameFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes endGameFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .end-game-title {
+            font-size: 48px;
+            color: #6a1b9a;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .end-game-message {
+            font-size: 22px;
+            color: #5d4037;
+            margin-bottom: 30px;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .end-game-stats {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px 40px;
+            border-radius: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .end-game-stat {
+            font-size: 18px;
+            color: #5d4037;
+            margin: 10px 0;
+        }
+
+        .end-game-stat strong {
+            color: #6a1b9a;
+            font-size: 24px;
+        }
+
+        .end-game-flowers {
+            position: absolute;
+            font-size: 30px;
+            animation: endGameFlowerFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes endGameFlowerFloat {
+            0%, 100% { transform: rotate(0deg) translateY(0); opacity: 0.7; }
+            50% { transform: rotate(180deg) translateY(-20px); opacity: 1; }
+        }
+
+        .end-game-flowers:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .end-game-flowers:nth-child(2) { top: 15%; right: 15%; animation-delay: 0.5s; }
+        .end-game-flowers:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 1s; }
+        .end-game-flowers:nth-child(4) { bottom: 15%; right: 10%; animation-delay: 1.5s; }
+        .end-game-flowers:nth-child(5) { top: 50%; left: 5%; animation-delay: 2s; }
+        .end-game-flowers:nth-child(6) { top: 40%; right: 8%; animation-delay: 2.5s; }
+    </style>
+
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen">
+        <h1>WonderGarden</h1>
+        <p>Welcome to a peaceful garden where you can wander, explore, and collect beautiful treasures. There's no rush, no danger—just gentle discovery.</p>
+        <button id="startButton">Begin Your Journey</button>
+    </div>
+
+    <!-- Game Canvas -->
+    <div id="gameCanvas">
+        <!-- Background Layers -->
+        <div id="sky" class="bg-layer"></div>
+        <div id="farTrees" class="bg-layer"></div>
+        <div id="midPlants" class="bg-layer"></div>
+        <div id="foreground" class="bg-layer"></div>
+        <div id="ground"></div>
+
+        <!-- Character -->
+        <div id="character">
+            <div class="char-sunhat"></div>
+            <div class="char-head">
+                <div class="char-eye left"></div>
+                <div class="char-eye right"></div>
+                <div class="char-smile"></div>
+            </div>
+            <div style="position: relative;">
+                <div class="char-arm left"></div>
+                <div class="char-body"></div>
+                <div class="char-arm right"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wonder Journal UI -->
+    <div id="wonderJournal">
+        <h2>Wonder Journal</h2>
+        <div class="journal-item">
+            <span>Flowers:</span>
+            <span id="flowerCount">0</span>
+        </div>
+        <div class="journal-item">
+            <span>Butterflies:</span>
+            <span id="butterflyCount">0</span>
+        </div>
+        <div class="journal-item">
+            <span>Feathers:</span>
+            <span id="featherCount">0</span>
+        </div>
+        <div class="journal-item">
+            <span>Fireflies:</span>
+            <span id="fireflyCount">0</span>
+        </div>
+        <!-- ✨ BONUS SYSTEM: Total counter -->
+        <div class="journal-divider"></div>
+        <div class="journal-item total-item">
+            <span>Total:</span>
+            <span id="totalCount">0</span>
+        </div>
+        <div class="bonus-progress">
+            <div class="bonus-progress-text">Next Bonus: <span id="nextBonusCount">10</span></div>
+            <div class="bonus-progress-bar">
+                <div id="bonusProgressFill" class="bonus-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✨ BONUS SYSTEM: Bonus Popup -->
+    <div id="bonusPopup" class="bonus-popup hidden">
+        <div class="bonus-popup-content">
+            <div class="bonus-star">★</div>
+            <h2 id="bonusTitle">BONUS UNLOCKED!</h2>
+            <p id="bonusMessage">You've collected 10 wonders!</p>
+            <div id="bonusReward" class="bonus-reward"></div>
+            <div class="bonus-sparkles">
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+                <span class="sparkle">✨</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div id="instructions">
+        <div>Arrow Keys: Move • Space: Jump • Down: Collect</div>
+        <div>Wander peacefully and collect wonders</div>
+    </div>
+
+    <!-- ✨ EXPANDED MAP: Zone Indicator -->
+    <div id="zoneIndicator"></div>
+
+    <!-- ✨ END GAME: End Game Screen -->
+    <div id="endGameScreen">
+        <div class="end-game-flowers">🌸</div>
+        <div class="end-game-flowers">🦋</div>
+        <div class="end-game-flowers">🪶</div>
+        <div class="end-game-flowers">✨</div>
+        <div class="end-game-flowers">🌺</div>
+        <div class="end-game-flowers">🌼</div>
+        <div class="end-game-content">
+            <div class="end-game-title">✨ Journey Complete ✨</div>
+            <div class="end-game-message">
+                You've explored the entire WonderGarden and collected all its magical treasures!
+                <br>What a peaceful and wonderful adventure.
+            </div>
+            <div class="end-game-stats">
+                <div class="end-game-stat">🌸 Flowers: <strong id="endFlowers">0</strong></div>
+                <div class="end-game-stat">🦋 Butterflies: <strong id="endButterflies">0</strong></div>
+                <div class="end-game-stat">🪶 Feathers: <strong id="endFeathers">0</strong></div>
+                <div class="end-game-stat">✨ Fireflies: <strong id="endFireflies">0</strong></div>
+                <div class="end-game-stat" style="margin-top: 20px; font-size: 22px;">
+                    Total Wonders: <strong id="endTotal">40</strong>
+                </div>
+            </div>
+            <div class="end-game-message" style="margin-top: 30px; font-style: italic;">
+                Thank you for wandering through this peaceful garden 🌿
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const game = {
+            player: {
+                x: window.innerWidth / 2,
+                y: 0,
+                velocityX: 0,
+                velocityY: 0,
+                speed: 2.5, // ✨ EXPANDED MAP: Reduced from 3 to 2.5 for ~60 second traversal
+                jumpPower: 12,
+                isJumping: false,
+                isBending: false,
+                isWalking: false,
+                direction: 1
+            },
+            camera: {
+                x: 0,
+                maxX: 0
+            },
+            world: {
+                width: 15000, // ✨ EXPANDED MAP: Increased from 5000 to 15000 (3x size)
+                gravity: 0.5
+            },
+            // ✨ EXPANDED MAP: Zone definitions
+            zones: [
+                { name: 'Whispering Grove', start: 0, end: 5000, color: '#e8f5e9' },
+                { name: 'Enchanted Forest', start: 5000, end: 10000, color: '#f3e5f5' },
+                { name: 'Crystal Pond', start: 10000, end: 15000, color: '#e1f5fe' }
+            ],
+            // ✨ EXPANDED MAP: Soft obstacles
+            obstacles: [],
+            // ✨ TIMED SPAWN: Dynamic spawn system
+            spawn: {
+                activeItems: [],
+                maxActiveItems: 7, // ✨ ABUNDANCE: Keep 5-7 items active (was 10)
+                minActiveItems: 5, // ✨ ABUNDANCE: Minimum 5 items always (was 6)
+                lastSpawnTime: 0,
+                spawnInterval: 1500, // ✨ ABUNDANCE: Very frequent - 1-2 seconds (was 4000ms)
+                spawnIntervalVariance: 500, // ±0.5 second
+                rareSpawnInterval: 6500, // ✨ ABUNDANCE: Rare items every 5-8 seconds (was 12000ms)
+                rareSpawnVariance: 1500, // ±1.5 seconds
+                lastRareSpawnTime: 0,
+                minDistanceFromPlayer: 300, // ✨ ABUNDANCE: Reduced from 400 to allow closer spawns
+                minDistanceFromEdge: 500, // ✨ ABUNDANCE: Avoid edges (new parameter)
+                gameStartTime: 0
+            },
+            collected: {
+                flowers: 0,
+                butterflies: 0,
+                feathers: 0,
+                fireflies: 0
+            },
+            // ✨ BONUS SYSTEM: Track total items and bonus state
+            bonus: {
+                totalCollected: 0,
+                nextBonusAt: 10,
+                bonusLevel: 0,
+                isActive: false,
+                speedBoostActive: false,
+                speedBoostEndTime: 0,
+                sparkleActive: false,
+                sparkleEndTime: 0
+            },
+            // ✨ END GAME: Track game completion
+            endGame: {
+                triggered: false,
+                targetItems: 40
+            },
+            collectibles: [],
+            particles: [],
+            petals: [],
+            keys: {},
+            audioContext: null,
+            backgroundMusic: null
+        };
+
+        // DOM Elements
+        const character = document.getElementById('character');
+        const gameCanvas = document.getElementById('gameCanvas');
+        const sky = document.getElementById('sky');
+        const farTrees = document.getElementById('farTrees');
+        const midPlants = document.getElementById('midPlants');
+        const foreground = document.getElementById('foreground');
+        const ground = document.getElementById('ground');
+        const startScreen = document.getElementById('startScreen');
+        const startButton = document.getElementById('startButton');
+
+        // Flower types
+        const flowerTypes = ['rose', 'sunflower', 'lavender', 'bluebell', 'daisy'];
+        
+        // ✨ MORE ITEMS: All collectible item types
+        const itemTypes = {
+            common: ['flower', 'feather', 'mushroom', 'acorn'],
+            uncommon: ['butterfly', 'firefly'],
+            rare: ['star', 'gem']
+        };
+
+        // Initialize Game
+        function init() {
+            console.log('Game initializing...');
+            try {
+                game.camera.maxX = game.world.width - window.innerWidth;
+                createEnvironment();
+                createObstacles(); // ✨ EXPANDED MAP: Add obstacles
+                initializeSpawnSystem(); // ✨ TIMED SPAWN: Initialize spawn system instead of creating all items
+                createParticles();
+                createFloatingPetals();
+                setupEventListeners();
+                console.log('Game initialized successfully!');
+                console.log('World size:', game.world.width, 'px');
+            } catch (error) {
+                console.error('Error initializing game:', error);
+            }
+        }
+
+        // Create Environment (Trees, Bushes, Grass) - ✨ EXPANDED MAP: Scaled for 3x world
+        function createEnvironment() {
+            // Far trees with varied sizes - 3x more for larger world
+            for (let i = 0; i < 60; i++) {
+                const tree = document.createElement('div');
+                tree.className = 'tree';
+                const worldX = Math.random() * game.world.width * 0.6;
+                tree.style.left = '0';
+                tree.style.transform = `translateX(${worldX}px)`;
+                tree.style.opacity = 0.5 + Math.random() * 0.3;
+                const size = 60 + Math.random() * 40;
+                tree.innerHTML = `
+                    <div class="tree-foliage" style="width: ${size}px; height: ${size}px;"></div>
+                    <div class="tree-trunk" style="height: ${60 + Math.random() * 40}px;"></div>
+                `;
+                farTrees.appendChild(tree);
+            }
+
+            // Mid bushes - 3x more
+            for (let i = 0; i < 120; i++) {
+                const bush = document.createElement('div');
+                bush.className = 'bush';
+                const worldX = Math.random() * game.world.width * 0.8;
+                bush.style.left = '0';
+                bush.style.transform = `translateX(${worldX}px)`;
+                bush.style.width = 40 + Math.random() * 40 + 'px';
+                bush.style.height = 30 + Math.random() * 30 + 'px';
+                midPlants.appendChild(bush);
+            }
+
+            // Foreground grass - 3x more
+            for (let i = 0; i < 750; i++) {
+                const grass = document.createElement('div');
+                grass.className = 'grass';
+                const worldX = Math.random() * game.world.width;
+                grass.style.left = '0';
+                grass.style.transform = `translateX(${worldX}px)`;
+                grass.style.height = 15 + Math.random() * 20 + 'px';
+                foreground.appendChild(grass);
+            }
+        }
+
+        // ✨ EXPANDED MAP: Create soft obstacles
+        function createObstacles() {
+            const obstacleTypes = ['rock', 'log', 'mushroom'];
+            const obstaclesPerZone = 15;
+            
+            game.zones.forEach(zone => {
+                for (let i = 0; i < obstaclesPerZone; i++) {
+                    const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+                    const obstacle = document.createElement('div');
+                    obstacle.className = `obstacle ${type}`;
+                    
+                    const worldX = zone.start + Math.random() * (zone.end - zone.start);
+                    obstacle.style.left = '0';
+                    obstacle.style.transform = `translateX(${worldX}px)`;
+                    
+                    foreground.appendChild(obstacle);
+                    
+                    // Store obstacle data for collision detection
+                    game.obstacles.push({
+                        element: obstacle,
+                        x: worldX,
+                        width: type === 'log' ? 100 : type === 'rock' ? 60 : 45,
+                        slowFactor: 0.5 // Slow player to 50% speed when overlapping
+                    });
+                }
+            });
+        }
+
+        // ✨ TIMED SPAWN: Initialize spawn system (don't create all items at once)
+        function initializeSpawnSystem() {
+            // ✨ ABUNDANCE: Start with 6 items (middle of 5-7 range)
+            for (let i = 0; i < 6; i++) {
+                spawnRandomItem(false); // false = not rare
+            }
+            game.spawn.gameStartTime = Date.now();
+            game.spawn.lastSpawnTime = Date.now();
+            game.spawn.lastRareSpawnTime = Date.now();
+        }
+
+        // ✨ TIMED SPAWN: Spawn a random item
+        function spawnRandomItem(isRare) {
+            // ✨ ABUNDANCE: New rarity balance
+            let type;
+            if (isRare) {
+                // Rare spawns: 50% fireflies, 50% feathers
+                type = Math.random() < 0.5 ? 'firefly' : 'feather';
+            } else {
+                // ✨ ABUNDANCE: Regular spawn probabilities:
+                // Flowers: 70% (common - almost always available)
+                // Butterflies: 20% (uncommon)
+                // Fireflies: 5% (rare)
+                // Feathers: 5% (rare)
+                const rand = Math.random();
+                if (rand < 0.70) {
+                    type = 'flower';
+                } else if (rand < 0.90) {  // 0.70 + 0.20
+                    type = 'butterfly';
+                } else if (rand < 0.95) {  // 0.90 + 0.05
+                    type = 'firefly';
+                } else {
+                    type = 'feather';
+                }
+            }
+            
+            // Find a position far from player and not too close to edges
+            let x, attempts = 0;
+            do {
+                x = game.spawn.minDistanceFromEdge + 
+                    Math.random() * (game.world.width - 2 * game.spawn.minDistanceFromEdge);
+                attempts++;
+            } while (Math.abs(x - game.player.x) < game.spawn.minDistanceFromPlayer && attempts < 20);
+            
+            // Random height appropriate for type
+            let y;
+            if (type === 'flower') {
+                y = 85 + Math.random() * 80;
+            } else if (type === 'feather') {
+                y = 85 + Math.random() * 110;
+            } else if (type === 'butterfly') {
+                y = 90 + Math.random() * 100;
+            } else { // firefly
+                y = 95 + Math.random() * 90;
+            }
+            
+            // Create the item
+            if (type === 'flower') {
+                const flowerType = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+                createFlower(x, y, flowerType);
+            } else if (type === 'butterfly') {
+                createButterfly(x, y);
+            } else if (type === 'feather') {
+                createFeather(x, y);
+            } else if (type === 'firefly') {
+                createFirefly(x, y);
+            }
+        }
+
+        // ✨ TIMED SPAWN: Update spawn system every frame
+        function updateSpawnSystem() {
+            const now = Date.now();
+            
+            // Count active (uncollected) items
+            const activeCount = game.collectibles.filter(item => !item.collected).length;
+            game.spawn.activeItems = activeCount;
+            
+            // Check if we need to spawn regular items
+            if (activeCount < game.spawn.minActiveItems || 
+                (activeCount < game.spawn.maxActiveItems && 
+                 now - game.spawn.lastSpawnTime > game.spawn.spawnInterval + (Math.random() * 2 - 1) * game.spawn.spawnIntervalVariance)) {
+                spawnRandomItem(false);
+                game.spawn.lastSpawnTime = now;
+            }
+            
+            // Check if we need to spawn rare items
+            if (now - game.spawn.lastRareSpawnTime > game.spawn.rareSpawnInterval + (Math.random() * 2 - 1) * game.spawn.rareSpawnVariance) {
+                spawnRandomItem(true);
+                game.spawn.lastRareSpawnTime = now;
+            }
+        }
+
+        function createFlower(x, y, type) {
+            const flower = document.createElement('div');
+            flower.className = `collectible flower ${type}`;
+            flower.style.bottom = y + 'px';
+            const delay = Math.random() * 4;
+            const duration = 3.5 + Math.random() * 1.5;
+            flower.style.animationDelay = delay + 's';
+            flower.style.animationDuration = duration + 's';
+            flower.innerHTML = `
+                <div class="flower-petals">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="flower-center"></div>
+                </div>
+            `;
+            gameCanvas.appendChild(flower);
+            game.collectibles.push({ element: flower, type: 'flower', x, y, collected: false });
+        }
+
+        function createButterfly(x, y) {
+            const butterfly = document.createElement('div');
+            butterfly.className = 'collectible butterfly';
+            butterfly.style.bottom = y + 'px';
+            const delay = Math.random() * 5;
+            const duration = 4.5 + Math.random() * 2;
+            butterfly.style.animationDelay = delay + 's';
+            butterfly.style.animationDuration = duration + 's';
+            butterfly.innerHTML = `
+                <div class="butterfly-wing left"></div>
+                <div class="butterfly-wing right"></div>
+                <div class="butterfly-body"></div>
+            `;
+            gameCanvas.appendChild(butterfly);
+            game.collectibles.push({ element: butterfly, type: 'butterfly', x, y, collected: false });
+        }
+
+        function createFeather(x, y) {
+            const feather = document.createElement('div');
+            feather.className = 'collectible feather';
+            feather.style.bottom = y + 'px';
+            const delay = Math.random() * 6;
+            const duration = 5.5 + Math.random() * 2;
+            feather.style.animationDelay = delay + 's';
+            feather.style.animationDuration = duration + 's';
+            feather.innerHTML = `
+                <div class="feather-shape">
+                    <div class="feather-barb"></div>
+                    <div class="feather-barb"></div>
+                    <div class="feather-barb"></div>
+                </div>
+            `;
+            gameCanvas.appendChild(feather);
+            game.collectibles.push({ element: feather, type: 'feather', x, y, collected: false });
+        }
+
+        function createFirefly(x, y) {
+            const firefly = document.createElement('div');
+            firefly.className = 'collectible firefly';
+            firefly.style.bottom = y + 'px';
+            const delay = Math.random() * 5;
+            const duration = 4 + Math.random() * 2.5;
+            firefly.style.animationDelay = delay + 's';
+            firefly.style.animationDuration = duration + 's';
+            firefly.innerHTML = `
+                <div class="firefly-glow"></div>
+            `;
+            gameCanvas.appendChild(firefly);
+            game.collectibles.push({ element: firefly, type: 'firefly', x, y, collected: false });
+        }
+
+        // Create Floating Petals - ✨ EXPANDED MAP: More petals for larger world
+        function createFloatingPetals() {
+            for (let i = 0; i < 45; i++) { // Increased from 15 to 45
+                const petal = document.createElement('div');
+                petal.className = 'petal-particle';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDelay = Math.random() * 15 + 's';
+                petal.style.animationDuration = 10 + Math.random() * 10 + 's';
+                sky.appendChild(petal);
+                game.petals.push(petal);
+            }
+        }
+
+        // Create Light Particles - ✨ EXPANDED MAP: More particles for larger world
+        function createParticles() {
+            for (let i = 0; i < 105; i++) { // Increased from 35 to 105
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.bottom = 100 + Math.random() * 300 + 'px';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = 6 + Math.random() * 4 + 's';
+                const worldX = Math.random() * game.world.width;
+                gameCanvas.appendChild(particle);
+                game.particles.push({ element: particle, x: worldX });
+            }
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            document.addEventListener('keydown', (e) => {
+                game.keys[e.code] = true;
+
+                if (e.code === 'Space' && !game.player.isJumping) {
+                    game.player.velocityY = game.player.jumpPower;
+                    game.player.isJumping = true;
+                    character.classList.add('jumping');
+                    e.preventDefault();
+                }
+
+                if (e.code === 'ArrowDown') {
+                    game.player.isBending = true;
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                game.keys[e.code] = false;
+
+                if (e.code === 'ArrowDown') {
+                    game.player.isBending = false;
+                }
+            });
+
+            startButton.addEventListener('click', startGame);
+        }
+
+        // Start Game
+        function startGame() {
+            console.log('Start button clicked!');
+            try {
+                startScreen.classList.add('hidden');
+                initAudio();
+                gameLoop();
+                console.log('Game started successfully!');
+            } catch (error) {
+                console.error('Error starting game:', error);
+            }
+        }
+
+        // Simple Audio Setup
+        function initAudio() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                game.audioContext = new AudioContext();
+
+                // Create ambient background sound
+                const oscillator1 = game.audioContext.createOscillator();
+                const oscillator2 = game.audioContext.createOscillator();
+                const gainNode = game.audioContext.createGain();
+
+                oscillator1.type = 'sine';
+                oscillator1.frequency.setValueAtTime(220, game.audioContext.currentTime);
+                oscillator2.type = 'sine';
+                oscillator2.frequency.setValueAtTime(330, game.audioContext.currentTime);
+
+                gainNode.gain.setValueAtTime(0.015, game.audioContext.currentTime);
+
+                oscillator1.connect(gainNode);
+                oscillator2.connect(gainNode);
+                gainNode.connect(game.audioContext.destination);
+
+                oscillator1.start();
+                oscillator2.start();
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Game Loop
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Update Game State
+        function update() {
+            // Player movement
+            game.player.velocityX = 0;
+            game.player.isWalking = false;
+
+            // Base speed (can be modified by obstacles or bonuses)
+            let currentSpeed = game.player.speed;
+            if (game.bonus.speedBoostActive) {
+                currentSpeed = 6; // Speed boost override
+            }
+
+            if (game.keys['ArrowLeft']) {
+                game.player.velocityX = -currentSpeed;
+                game.player.direction = -1;
+                game.player.isWalking = true;
+            }
+            if (game.keys['ArrowRight']) {
+                game.player.velocityX = currentSpeed;
+                game.player.direction = 1;
+                game.player.isWalking = true;
+            }
+
+            // ✨ EXPANDED MAP: Check obstacle collisions (slow movement)
+            if (game.player.isWalking) {
+                game.obstacles.forEach(obstacle => {
+                    const dx = Math.abs(game.player.x - obstacle.x);
+                    if (dx < obstacle.width / 2 + 30) { // 30 = player width approximation
+                        game.player.velocityX *= obstacle.slowFactor;
+                    }
+                });
+            }
+
+            // Update character animation states
+            if (game.player.isWalking && !game.player.isJumping) {
+                character.classList.add('walking');
+            } else {
+                character.classList.remove('walking');
+            }
+
+            // Apply gravity
+            game.player.velocityY -= game.world.gravity;
+            game.player.y += game.player.velocityY;
+
+            // Ground collision
+            if (game.player.y <= 0) {
+                game.player.y = 0;
+                game.player.velocityY = 0;
+                game.player.isJumping = false;
+                character.classList.remove('jumping');
+            }
+
+            // Update player position
+            game.player.x += game.player.velocityX;
+            game.player.x = Math.max(0, Math.min(game.world.width, game.player.x));
+
+            // Update camera (smooth follow)
+            const screenCenter = window.innerWidth / 2;
+            const targetCameraX = game.player.x - screenCenter;
+            game.camera.x = Math.max(0, Math.min(game.camera.maxX, targetCameraX));
+
+            // ✨ EXPANDED MAP: Check current zone and show indicator
+            updateZoneIndicator();
+
+            // ✨ TIMED SPAWN: Update spawn system
+            updateSpawnSystem();
+
+            // ✨ EDITED: Check for item collection continuously during gameplay
+            checkCollection();
+            
+            // ✨ BONUS SYSTEM: Update bonus effects every frame
+            updateBonusEffects();
+
+            // ✨ END GAME: Check if game should end
+            if (!game.endGame.triggered && game.bonus.totalCollected >= game.endGame.targetItems) {
+                triggerEndGame();
+            }
+        }
+
+        // Render Game
+        function render() {
+            // Update character position
+            const charTransform = `translateX(-50%) translateY(-${game.player.y}px) scaleX(${game.player.direction}) ${game.player.isBending ? 'scaleY(0.8)' : 'scaleY(1)'}`;
+            character.style.transform = charTransform;
+            character.style.left = (game.player.x - game.camera.x) + 'px';
+
+            // Parallax scrolling
+            sky.style.transform = `translateX(-${game.camera.x * 0.1}px)`;
+            farTrees.style.transform = `translateX(-${game.camera.x * 0.3}px)`;
+            midPlants.style.transform = `translateX(-${game.camera.x * 0.6}px)`;
+            foreground.style.transform = `translateX(-${game.camera.x}px)`;
+            ground.style.transform = `translateX(-${game.camera.x}px)`;
+
+            // Update collectibles position - Use left property to avoid transform conflicts
+            game.collectibles.forEach(item => {
+                if (!item.collected) {
+                    item.element.style.left = `${item.x - game.camera.x}px`;
+                }
+            });
+
+            // Update particles position
+            game.particles.forEach(particle => {
+                particle.element.style.left = `${particle.x - game.camera.x * 0.4}px`;
+            });
+        }
+
+        // ✨ EDITED: Check Collection - Fixed collision detection
+        function checkCollection() {
+            const collectionRadius = 60; // Collection radius in pixels
+            
+            // Player's position in world coordinates
+            const playerWorldX = game.player.x;
+            const playerWorldY = game.player.y + 80; // 80px is ground offset (bottom: 80px for character)
+
+            game.collectibles.forEach(item => {
+                if (!item.collected) {
+                    // Calculate distance between player and item
+                    const dx = playerWorldX - item.x;
+                    const dy = playerWorldY - item.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    // Collect if within radius
+                    if (distance < collectionRadius) {
+                        collectItem(item);
+                    }
+                }
+            });
+        }
+
+        // ✨ EDITED: Collect Item with feedback and bonus tracking
+        function collectItem(item) {
+            item.collected = true;
+            item.element.classList.add('collected');
+
+            // Update counter - Map singular to plural correctly
+            const typeMap = {
+                'flower': 'flowers',
+                'butterfly': 'butterflies',
+                'feather': 'feathers',
+                'firefly': 'fireflies'
+            };
+            
+            game.collected[typeMap[item.type]]++;
+            
+            // ✨ BONUS SYSTEM: Update total counter
+            game.bonus.totalCollected++;
+            console.log(`✨ Collected ${item.type}! Total ${typeMap[item.type]}: ${game.collected[typeMap[item.type]]} | Grand Total: ${game.bonus.totalCollected}`);
+            
+            updateJournal();
+            
+            // ✨ BONUS SYSTEM: Check if bonus threshold reached
+            checkBonusThreshold();
+
+            // Play collection sound
+            playCollectSound(item.type);
+
+            // Remove element after animation
+            setTimeout(() => {
+                item.element.remove();
+            }, 500);
+        }
+
+        // ✨ EDITED: Update Wonder Journal with visual feedback and bonus progress
+        function updateJournal() {
+            // Update counts
+            document.getElementById('flowerCount').textContent = game.collected.flowers;
+            document.getElementById('butterflyCount').textContent = game.collected.butterflies;
+            document.getElementById('featherCount').textContent = game.collected.feathers;
+            document.getElementById('fireflyCount').textContent = game.collected.fireflies;
+            
+            // ✨ BONUS SYSTEM: Update total count
+            document.getElementById('totalCount').textContent = game.bonus.totalCollected;
+            document.getElementById('nextBonusCount').textContent = game.bonus.nextBonusAt;
+            
+            // ✨ BONUS SYSTEM: Update progress bar
+            const progress = (game.bonus.totalCollected % 10) / 10 * 100;
+            document.getElementById('bonusProgressFill').style.width = progress + '%';
+
+            // Add pulse animation to all journal items
+            const journalItems = document.querySelectorAll('.journal-item');
+            journalItems.forEach(item => {
+                item.classList.add('pulse');
+                setTimeout(() => {
+                    item.classList.remove('pulse');
+                }, 600);
+            });
+        }
+
+        // Play Collection Sound
+        function playCollectSound(type) {
+            if (game.audioContext) {
+                const oscillator = game.audioContext.createOscillator();
+                const gainNode = game.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(game.audioContext.destination);
+
+                // Different sounds for different collectibles
+                let startFreq, endFreq;
+                switch(type) {
+                    case 'flower':
+                        startFreq = 600;
+                        endFreq = 900;
+                        break;
+                    case 'butterfly':
+                        startFreq = 900;
+                        endFreq = 1200;
+                        break;
+                    case 'feather':
+                        startFreq = 700;
+                        endFreq = 500;
+                        break;
+                    case 'firefly':
+                        startFreq = 1000;
+                        endFreq = 1400;
+                        break;
+                    default:
+                        startFreq = 800;
+                        endFreq = 1200;
+                }
+
+                oscillator.frequency.setValueAtTime(startFreq, game.audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(endFreq, game.audioContext.currentTime + 0.15);
+
+                gainNode.gain.setValueAtTime(0.2, game.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, game.audioContext.currentTime + 0.15);
+
+                oscillator.start(game.audioContext.currentTime);
+                oscillator.stop(game.audioContext.currentTime + 0.15);
+            }
+        }
+
+        // ✨ BONUS SYSTEM: Check if bonus threshold reached
+        function checkBonusThreshold() {
+            if (game.bonus.totalCollected >= game.bonus.nextBonusAt) {
+                game.bonus.bonusLevel++;
+                triggerBonus();
+                // Set next bonus threshold (every 10 items)
+                game.bonus.nextBonusAt += 10;
+            }
+        }
+
+        // ✨ BONUS SYSTEM: Trigger bonus event
+        function triggerBonus() {
+            console.log('🎉 BONUS TRIGGERED! Level:', game.bonus.bonusLevel);
+            
+            // Play bonus sound
+            playBonusSound();
+            
+            // Determine reward based on bonus level
+            const rewards = [
+                { name: 'Speed Boost', duration: 8000, effect: 'speed' },
+                { name: 'Magic Sparkle Trail', duration: 10000, effect: 'sparkle' },
+                { name: 'Super Speed + Sparkles', duration: 12000, effect: 'both' },
+            ];
+            
+            const rewardIndex = (game.bonus.bonusLevel - 1) % rewards.length;
+            const reward = rewards[rewardIndex];
+            
+            // Show popup
+            showBonusPopup(reward);
+            
+            // Apply reward effect
+            applyBonusReward(reward);
+        }
+
+        // ✨ BONUS SYSTEM: Show bonus popup
+        function showBonusPopup(reward) {
+            const popup = document.getElementById('bonusPopup');
+            const title = document.getElementById('bonusTitle');
+            const message = document.getElementById('bonusMessage');
+            const rewardDiv = document.getElementById('bonusReward');
+            
+            title.textContent = `BONUS LEVEL ${game.bonus.bonusLevel}!`;
+            message.textContent = `You've collected ${game.bonus.totalCollected} wonders!`;
+            rewardDiv.textContent = `🎁 Reward: ${reward.name}`;
+            
+            popup.classList.remove('hidden');
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ✨ BONUS SYSTEM: Apply bonus reward effects
+        function applyBonusReward(reward) {
+            const character = document.getElementById('character');
+            
+            if (reward.effect === 'speed' || reward.effect === 'both') {
+                // Apply speed boost
+                game.bonus.speedBoostActive = true;
+                game.bonus.speedBoostEndTime = Date.now() + reward.duration;
+                game.player.speed = 6; // Increase from 4 to 6
+                character.classList.add('speed-boost');
+                
+                console.log('⚡ Speed boost activated!');
+            }
+            
+            if (reward.effect === 'sparkle' || reward.effect === 'both') {
+                // Apply sparkle trail
+                game.bonus.sparkleActive = true;
+                game.bonus.sparkleEndTime = Date.now() + reward.duration;
+                
+                console.log('✨ Sparkle trail activated!');
+            }
+        }
+
+        // ✨ BONUS SYSTEM: Update bonus effects (called every frame)
+        function updateBonusEffects() {
+            const character = document.getElementById('character');
+            const now = Date.now();
+            
+            // Check speed boost expiration
+            if (game.bonus.speedBoostActive && now > game.bonus.speedBoostEndTime) {
+                game.bonus.speedBoostActive = false;
+                game.player.speed = 4; // Reset to normal
+                character.classList.remove('speed-boost');
+                console.log('⚡ Speed boost ended');
+            }
+            
+            // Check sparkle trail expiration
+            if (game.bonus.sparkleActive && now > game.bonus.sparkleEndTime) {
+                game.bonus.sparkleActive = false;
+                console.log('✨ Sparkle trail ended');
+            }
+            
+            // Create sparkle trail particles
+            if (game.bonus.sparkleActive && game.player.isWalking && Math.random() < 0.3) {
+                createSparkleParticle();
+            }
+        }
+
+        // ✨ BONUS SYSTEM: Create sparkle trail particle
+        function createSparkleParticle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'character-sparkle';
+            sparkle.style.left = (game.player.x - game.camera.x) + 'px';
+            sparkle.style.bottom = (game.player.y + 100) + 'px';
+            gameCanvas.appendChild(sparkle);
+            
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1000);
+        }
+
+        // ✨ BONUS SYSTEM: Play bonus sound
+        function playBonusSound() {
+            if (game.audioContext) {
+                // Create a celebratory ascending arpeggio
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                
+                notes.forEach((freq, index) => {
+                    const oscillator = game.audioContext.createOscillator();
+                    const gainNode = game.audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(game.audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(freq, game.audioContext.currentTime + index * 0.1);
+                    gainNode.gain.setValueAtTime(0.3, game.audioContext.currentTime + index * 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, game.audioContext.currentTime + index * 0.1 + 0.3);
+                    
+                    oscillator.start(game.audioContext.currentTime + index * 0.1);
+                    oscillator.stop(game.audioContext.currentTime + index * 0.1 + 0.3);
+                });
+            }
+        }
+
+        // ✨ EXPANDED MAP: Update zone indicator
+        let currentZone = null;
+        function updateZoneIndicator() {
+            const zoneIndicator = document.getElementById('zoneIndicator');
+            
+            // Find current zone
+            const newZone = game.zones.find(zone => 
+                game.player.x >= zone.start && game.player.x < zone.end
+            );
+            
+            // Show indicator when entering a new zone
+            if (newZone && newZone !== currentZone) {
+                currentZone = newZone;
+                zoneIndicator.textContent = `🌿 ${newZone.name} 🌿`;
+                zoneIndicator.classList.add('show');
+                
+                // Hide after 3 seconds
+                setTimeout(() => {
+                    zoneIndicator.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // ✨ END GAME: Trigger end game sequence
+        function triggerEndGame() {
+            game.endGame.triggered = true;
+            console.log('🎉 Game Complete! Triggering end game sequence...');
+            
+            // Play final celebration sound
+            playEndGameSound();
+            
+            // Show end game screen after a brief delay
+            setTimeout(() => {
+                showEndGameScreen();
+            }, 1500);
+        }
+
+        // ✨ END GAME: Show end game screen
+        function showEndGameScreen() {
+            const endGameScreen = document.getElementById('endGameScreen');
+            
+            // Update stats
+            document.getElementById('endFlowers').textContent = game.collected.flowers;
+            document.getElementById('endButterflies').textContent = game.collected.butterflies;
+            document.getElementById('endFeathers').textContent = game.collected.feathers;
+            document.getElementById('endFireflies').textContent = game.collected.fireflies;
+            document.getElementById('endTotal').textContent = game.bonus.totalCollected;
+            
+            // Show the screen
+            endGameScreen.classList.add('show');
+            
+            console.log('🌸 Thank you for playing WonderGarden! 🌸');
+        }
+
+        // ✨ END GAME: Play end game sound
+        function playEndGameSound() {
+            if (game.audioContext) {
+                // Play a gentle, peaceful chord progression
+                const chords = [
+                    [523.25, 659.25, 783.99], // C major
+                    [587.33, 739.99, 880.00], // D major
+                    [523.25, 659.25, 783.99, 1046.50] // C major high
+                ];
+                
+                chords.forEach((chord, chordIndex) => {
+                    chord.forEach((freq, noteIndex) => {
+                        const oscillator = game.audioContext.createOscillator();
+                        const gainNode = game.audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(game.audioContext.destination);
+                        
+                        const startTime = game.audioContext.currentTime + chordIndex * 0.6;
+                        oscillator.frequency.setValueAtTime(freq, startTime);
+                        gainNode.gain.setValueAtTime(0.15, startTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 1.0);
+                        
+                        oscillator.start(startTime);
+                        oscillator.stop(startTime + 1.0);
+                    });
+                });
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
